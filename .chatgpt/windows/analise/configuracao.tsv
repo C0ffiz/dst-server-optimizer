@@ -1,0 +1,31 @@
+Chave	Valor do INI	RVA de leitura da chave	RVA de atribuição	RVA do dado	RVA que zera com StarveJIT
+hardware_tier	balanced	003B71	003EA3	1D073C	
+enable_profiler	1	003904	0037E6	1D0700	
+log_interval_ticks	300	003A46	003D27	1D0720	
+enable_mimalloc	1	00391B	003BD3	1D0701	0041A5
+enable_spatial_zerocopy	1	003932	003BE9	1D0702	003F93
+enable_adaptive_gc	1	003949	003BFF	1D0703	0041AC
+enable_anti_stw_gc	1	003AA2	003D86	1D072A	0041B3
+gc_spare_target_ms	28.0	0039EA	003CAB	1D0710	
+gc_calm_max_ms	4.0	003A01	003CC4	1D0714	
+gc_busy_min_ms	0.4	003A18	003CDD	1D0718	
+gc_emergency_add_mb	256	003A2F	003D0A	1D071C	
+enable_libdeflate	1	003960	003C15	1D0704	
+libdeflate_level	5	0039D3	003C94	1D070C	
+enable_fast_load	1	003AB9	003D9C	1D072B	
+enable_fast_dumper	1	003977	003C2B	1D0705	0041BA
+enable_timer_boost	1	00398E	003C41	1D0706	
+enable_http_metrics	0	0039A5	003C57	1D0707	
+http_port	7869	0039BC	003C6B	1D0708	
+enable_blackbox	1	003B43	003E33	1D0735	
+blackbox_threshold_ms	0	003B5A	003E90	1D0738	
+sim_tick_rate	30	003A5D	003D45	1D0724	
+enable_raknet_instant_wake	1	003A74	003D5A	1D0728	
+enable_fast_astar	1	003A8B	003D70	1D0729	
+enable_fs_neg_cache	1	003AD0	003DB2	1D072C	
+enable_async_save	1	003AE7	003DC8	1D072D	
+enable_rpc_qos	1	003AFE	003DDE	1D072E	
+net_tick_rate_30hz	30	003B88	003EE8	1D0740	
+enable_input_micro_flush	1	003B9F	003BBD	1D0744	
+enable_replica_fastpath	1	003B15	003DF4	1D072F	003F9A
+replica_construct_budget	auto	003B2C	003E13	1D0730	

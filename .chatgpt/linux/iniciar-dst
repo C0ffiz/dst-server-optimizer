@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -eu
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+lib="$base/libdst_hypercore.so"
+ini=${DSTHC_INI:-"$base/dst_hypercore.ini"}
+if [[ "$ini" != /* ]]; then ini="$PWD/$ini"; fi
+bin=${DST_BIN64:-"$base"}
+exe=dontstarve_dedicated_server_nullrenderer_x64
+if [[ ! -x "$bin/$exe" || ! -r "$lib" || ! -r "$ini" ]]; then
+    echo "Confira o executável em DST_BIN64, libdst_hypercore.so e o INI." >&2
+    exit 1
+fi
+if [[ "$lib" == *:* || "$lib" =~ [[:space:]] ]]; then
+    echo "Use uma pasta sem espaços ou dois-pontos para a biblioteca." >&2
+    exit 1
+fi
+# O servidor recebe os argumentos originais. A opção de rede exige adesão explícita.
+if [[ ${1:-} == --rede-do-ini ]]; then
+    shift
+    explicit=0
+    for arg in "$@"; do
+        case "$arg" in -tick|-tick=*) explicit=1;; esac
+    done
+    if (( ! explicit )); then
+        hz=$(awk -F= '/^[[:space:]]*net_tick_rate_30hz[[:space:]]*=/ {
+            sub(/[;#].*/,"",$2); gsub(/[[:space:]]/,"",$2); v=$2
+        } END {print v}' "$ini")
+        case "$hz" in
+            30|15) set -- "$@" -tick "$hz";;
+            0|"") ;;
+            *) echo 'net_tick_rate_30hz requer 0, 15 ou 30.' >&2; exit 1;;
+        esac
+    fi
+fi
+cd -- "$bin"
+export DSTHC_INI="$ini"
+export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"
+exec "./$exe" "$@"

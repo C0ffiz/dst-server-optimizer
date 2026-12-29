@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Somente leitura. Não executa o jogo nem carrega bibliotecas.
+set -eu
+export LC_ALL=C
+base=$(cd -- "$(dirname -- "$0")" && pwd -P)
+bin=${DST_BIN64:-"$base"}
+exe="$bin/dontstarve_dedicated_server_nullrenderer_x64"
+[[ -r "$exe" ]] || { echo 'Defina DST_BIN64 para a pasta bin64 do servidor.' >&2; exit 1; }
+command -v readelf >/dev/null || { echo 'readelf não está disponível.' >&2; exit 1; }
+if ! readelf -hW "$exe" | grep -q 'Machine:.*X86-64'; then
+    echo 'O arquivo não foi reconhecido como ELF x86-64.' >&2
+    exit 1
+fi
+sha256sum "$exe"
+readelf -nW "$exe" | sed -n 's/.*Build ID: /Build ID  /p'
+if [[ -r "$bin/../version.txt" ]]; then
+    awk 'NR==1 && /^[0-9]+[[:space:]]*$/ {print "Versão do DST ",$1}' "$bin/../version.txt"
+fi
+readelf --dyn-syms --wide "$exe" | awk '
+    $7=="UND" {split($8,a,"@"); imp[a[1]]=1}
+    END {
+        n=split("__xstat __lxstat nanosleep chdir fchdir",syms," ")
+        for (i=1;i<=n;i++) printf "%-14s %s\n",syms[i],(imp[syms[i]]?"importado":"ausente")
+        if (!imp["__xstat"] && !imp["__lxstat"]) print "Aviso: o cache pode ficar inativo nesta versão."
+        if (!imp["nanosleep"]) print "Aviso: o contador de esperas pode ficar zerado."
+    }'
+if [[ -r "$base/libdst_hypercore.so" ]]; then
+    required=$(readelf -VW "$base/libdst_hypercore.so" | awk '/Name: GLIBC_[0-9]/{sub(/^GLIBC_/,"",$3);print $3}' | sort -V | tail -1)
+    actual=$(getconf GNU_LIBC_VERSION | awk '{print $2}')
+    echo "glibc local $actual / mínimo do binário $required"
+    if [[ $(printf '%s\n' "$actual" "$required" | sort -V | head -1) != "$required" ]]; then
+        echo 'Recompile a biblioteca com make -B neste sistema.' >&2
+        exit 1
+    fi
+fi

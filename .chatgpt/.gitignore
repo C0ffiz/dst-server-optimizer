@@ -1,0 +1,5 @@
+/linux/libdst_hypercore.so
+/linux/testes/build/
+/linux/*.local.ini
+**/__pycache__/
+*.log
