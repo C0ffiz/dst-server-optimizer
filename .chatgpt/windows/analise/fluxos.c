@@ -1,5 +1,6 @@
 /*
  * iphlpapi.dll  |  Leitura orientada do servidor dedicado de DST
+ * Os textos entre colchetes em literais representam nomes omitidos.
  * Pseudocódigo em estilo C, reconstruído manualmente a partir do Assembly.
  * Parcial e não compilável. Nomes, tipos e funções auxiliares foram inferidos.
  * Alguns blocos distantes foram reunidos e tratamentos de erro abreviados.
@@ -40,7 +41,7 @@ funcao resolver_exportacao(int indice) {
 // @0031BC  Nome do INI montado a partir da pasta da biblioteca.
 // @003904  Início das comparações das 30 chaves conhecidas.
 void ler_configuracao() {
-    cfg = ler_opcoes("dst_hypercore.ini");
+    cfg = ler_opcoes("[arquivo de configuração]");
     // @003C7E  Nível solicitado, antes de aplicar o perfil.
     cfg.libdeflate_level = limitar(cfg.libdeflate_level, 1, 12);
     // @003CF2  Margem de memória para o GC.
@@ -310,7 +311,7 @@ void avaliar_gravacao(caminho, modo) {
 
 // @021A70  Fluxo principal, omitindo retornos e tentativas adicionais.
 bool salvar(caminho, dados) {
-    temp = criar_nome_temporario(caminho, ".hc_tmp.", processo, thread);
+    temp = criar_nome_temporario(caminho, "[sufixo temporário]", processo, thread);
     // @021C7D
     arquivo = abrir_temporario(temp);
     if (!arquivo_valido(arquivo)) return false;

@@ -1,3 +1,4 @@
+; Nomes de produto e de arquivos da amostra foram omitidos em seis comentários.
 ; iphlpapi.dll  |  Windows x64  |  seção .text  |  sintaxe Intel
 ; SHA-256 5989f2abb6ffe6ab5fcb477ce6add9ee9ea958ac03f57b1e6eb6bd383de9d0fa
 ; Base preferencial 0x180000000. A primeira coluna mostra o RVA em hexadecimal.
@@ -2141,7 +2142,7 @@
 0031A7  movups xmm0,XMMWORD PTR [rbp+0x3e0]
 0031AE  movups XMMWORD PTR [rip+0x1d1373],xmm0 # 0x1801d4528
 0031B5  lea rdx,[rip+0x1d136c] # 0x1801d4528
-0031BC  lea r8,[rip+0x15ced5] # 0x180160098  ; texto provável "dst_hypercore.ini" · Nome do arquivo de configuração ao lado da DLL.
+0031BC  lea r8,[rip+0x15ced5] # 0x180160098  ; identificador omitido "[arquivo de configuração]" · Nome do arquivo de configuração ao lado da DLL.
 0031C3  lea rcx,[rbp+0x3e0]
 0031CA  call 0x18001cd10  ; sub_01CD10
 0031CF  test BYTE PTR [rip+0x1d136a],0x1 # 0x1801d4540
@@ -2153,7 +2154,7 @@
 0031F2  movdqu xmm0,XMMWORD PTR [rbp+0x3e0]
 0031FA  movdqu XMMWORD PTR [rip+0x1d133e],xmm0 # 0x1801d4540
 003202  lea rdx,[rip+0x1d131f] # 0x1801d4528
-003209  lea r8,[rip+0x15ceac] # 0x1801600bc  ; texto provável "dst_hypercore"
+003209  lea r8,[rip+0x15ceac] # 0x1801600bc  ; identificador omitido "[base do nome de log]"
 003210  lea rcx,[rbp+0x1d0]
 003217  call 0x18001cd10  ; sub_01CD10
 00321C  call QWORD PTR [rip+0x1bfb46] # 0x1801c2d68  ; GetCommandLineW
@@ -11127,7 +11128,7 @@
 00CE2A  mov rax,QWORD PTR [rip+0x1c77cf] # 0x1801d4600
 00CE31  test rax,rax
 00CE34  je 0x18000ce46
-00CE36  lea rdx,[rip+0x152dc4] # 0x18015fc01  ; texto provável "DST-HyperCore-Server/1.6.0"
+00CE36  lea rdx,[rip+0x152dc4] # 0x18015fc01  ; identificador omitido "[servidor Windows 1.6.0]"
 00CE3D  call rax
 00CE3F  mov eax,0x1
 00CE44  jmp 0x18000ce48
@@ -12507,7 +12508,7 @@
 00E4F0  mov QWORD PTR [rbp+0x13e4],rax
 00E4F7  mov eax,DWORD PTR [rbp+0x3dc]
 00E4FD  mov DWORD PTR [rbp+0x13ec],eax
-00E503  lea rdx,[rip+0x151af2] # 0x18015fffc  ; texto provável "dst_hypercore_blackbox.json"
+00E503  lea rdx,[rip+0x151af2] # 0x18015fffc  ; identificador omitido "[arquivo de picos]"
 00E50A  lea rcx,[rbp+0x13e0]
 00E511  call 0x1800b3140  ; sub_0B3140
 00E516  lea rbx,[rbp-0x40]
@@ -12532,7 +12533,7 @@
 00E56E  jg 0x18000e586
 00E570  movups xmm0,XMMWORD PTR [rip+0x151ac9] # 0x180160040  ; texto provável "e_blackbox.json"
 00E577  movups XMMWORD PTR [rbp-0x34],xmm0
-00E57B  movups xmm0,XMMWORD PTR [rip+0x151ab2] # 0x180160034  ; texto provável "dst_hypercore_blackbox.json"
+00E57B  movups xmm0,XMMWORD PTR [rip+0x151ab2] # 0x180160034  ; identificador omitido "[arquivo de picos]"
 00E582  movaps XMMWORD PTR [rbp-0x40],xmm0
 00E586  lea rcx,[rbp+0x3d0]
 00E58D  mov r8d,0x1000
@@ -33510,7 +33511,7 @@
 021AAD  mov r15d,0x1
 021AB3  lock xadd QWORD PTR [rip+0x309ebc],r15 # 0x18032b978
 021ABC  add r15,0x1
-021AC0  lea r8,[rip+0x140843] # 0x18016230a  ; texto provável ".hc_tmp." · Monta um nome temporário com o fragmento .hc_tmp.
+021AC0  lea r8,[rip+0x140843] # 0x18016230a  ; identificador omitido "[sufixo temporário]" · Monta um nome temporário com o fragmento [sufixo temporário]
 021AC7  lea r12,[rbp-0x40]
 021ACB  mov rcx,r12
 021ACE  mov rdx,QWORD PTR [rbp+0xb8]

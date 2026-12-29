@@ -11,8 +11,14 @@ if ! readelf -hW "$exe" | grep -q 'Machine:.*X86-64'; then
     echo 'O arquivo não foi reconhecido como ELF x86-64.' >&2
     exit 1
 fi
-sha256sum "$exe"
-readelf -nW "$exe" | sed -n 's/.*Build ID: /Build ID  /p'
+if (( $# > 1 )) || [[ $# -eq 1 && $1 != --starvejit ]]; then
+    echo 'Uso: ./verificar-servidor [--starvejit]' >&2
+    exit 1
+fi
+checksum=$(sha256sum < "$exe")
+checksum=${checksum%% *}
+build_id=$(readelf -nW "$exe" | awk '/Build ID:/{print $NF;exit}')
+printf '%s  %s\nBuild ID  %s\n' "$checksum" "$exe" "${build_id:-ausente}"
 if [[ -r "$bin/../version.txt" ]]; then
     awk 'NR==1 && /^[0-9]+[[:space:]]*$/ {print "Versão do DST ",$1}' "$bin/../version.txt"
 fi
@@ -24,12 +30,31 @@ readelf --dyn-syms --wide "$exe" | awk '
         if (!imp["__xstat"] && !imp["__lxstat"]) print "Aviso: o cache pode ficar inativo nesta versão."
         if (!imp["nanosleep"]) print "Aviso: o contador de esperas pode ficar zerado."
     }'
-if [[ -r "$base/libdst_hypercore.so" ]]; then
-    required=$(readelf -VW "$base/libdst_hypercore.so" | awk '/Name: GLIBC_[0-9]/{sub(/^GLIBC_/,"",$3);print $3}' | sort -V | tail -1)
+if [[ -r "$base/libvigilia.so" ]]; then
+    required=$(readelf -VW "$base/libvigilia.so" | awk '/Name: GLIBC_[0-9]/{sub(/^GLIBC_/,"",$3);print $3}' | sort -V | tail -1)
     actual=$(getconf GNU_LIBC_VERSION | awk '{print $2}')
     echo "glibc local $actual / mínimo do binário $required"
     if [[ $(printf '%s\n' "$actual" "$required" | sort -V | head -1) != "$required" ]]; then
         echo 'Recompile a biblioteca com make -B neste sistema.' >&2
         exit 1
+    fi
+fi
+
+# Consulta local. Não carrega o StarveJIT nem modifica o ambiente do servidor.
+if [[ ${1:-} == --starvejit ]]; then
+    tabela="$base/starvejit-linux.tsv"
+    if [[ ! -r "$tabela" || -z "$build_id" ]]; then
+        echo "Não foi possível consultar a matriz ou ler o Build ID." >&2
+        exit 2
+    fi
+    if ! awk -F '\t' -v id="$build_id" -v sha="$checksum" '
+        NR > 1 && $3 == id && $4 == sha {
+            printf "Perfil publicado encontrado para StarveJIT %s e DST %s. Integração ainda não validada.\n", $1, $2
+            ok=1
+        }
+        END { exit !ok }
+    ' "$tabela"; then
+        echo "Sem correspondência exata na matriz local do StarveJIT. Use o Vigília DST sozinho." >&2
+        exit 2
     fi
 fi

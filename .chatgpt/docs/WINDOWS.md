@@ -4,15 +4,13 @@
 
 A origem desta análise são os dois arquivos fornecidos pelo responsável pelo projeto. Os comentários do INI descrevem a intenção de cada opção. O Assembly permite verificar comparações, dados e chamadas. Os testes em Linux medem outra implementação. A DLL não foi executada.
 
-## Identidade e integridade
+## Origem e integridade
 
-| Artefato | Identificação | Uso |
-| --- | --- | --- |
-| [iphlpapi.dll](../windows/originais/iphlpapi.dll) | PE32+ x86-64, 1.959.936 bytes, sete seções | Referência binária. O texto interno identifica DST-HyperCore-Server/1.6.0 e StarveJIT 1.1.2. |
-| [dst_hypercore.ini](../windows/originais/dst_hypercore.ini) | 4.912 bytes, UTF-8, CRLF, 30 chaves | Configuração recebida, sem edição. |
-| [SHA256SUMS](../windows/originais/SHA256SUMS) | SHA-256 dos dois arquivos | Verifica se a análise corresponde aos arquivos presentes. Um hash igual não atesta segurança ou autoria. |
+A amostra estudada era uma DLL Windows PE32+ x86-64 de 1.959.936 bytes, com sete seções. O texto interno indicava versão 1.6.0 e StarveJIT 1.1.2. O INI recebido tinha 4.912 bytes em UTF-8 com finais de linha CRLF. Os [hashes da amostra](../windows/analise/LEIA-ME.md) identificam o material usado no estudo.
 
-Na raiz do projeto, execute `(cd .chatgpt/windows/originais && sha256sum -c SHA256SUMS)`. Não coloque a DLL em diretórios de busca de bibliotecas durante a análise. Ela contém código que altera o processo do jogo. O port Linux não precisa dela.
+A árvore atual preserva as 30 opções em [servidor.ini](../windows/referencia/servidor.ini), com comentários reescritos. O arquivo tem um [SHA-256 próprio](../windows/referencia/SHA256SUMS). Para verificá-lo, a partir da raiz use `(cd .chatgpt/windows/referencia && sha256sum -c SHA256SUMS)`.
+
+A DLL não está incluída na árvore atual. Nomes específicos do produto e de arquivos da amostra foram substituídos por descrições entre colchetes nos comentários do Assembly, no leitor e no pseudocódigo. Os endereços e as instruções da listagem permanecem intactos. A referência de Windows não é o código-fonte do Vigília DST. O [plano de integração](STARVEJIT.md) descreve separadamente a distribuição Linux do StarveJIT.
 
 ### Onde encontrar a evidência
 
@@ -73,7 +71,7 @@ A tabela descreve constantes observadas nos ramos de `00F990`. O INI pede 0,4 ms
 ### Diagnóstico, rede e gravação
 
 - **Rede.** Simulação e envio são parâmetros independentes. O INI pede 30 Hz para ambos. O código usa 33.333 µs e 16.667 µs como orçamentos aproximados para 30 e 60 Hz. Em `012BA0` há classificação de RPCs e sinalização condicional do evento de envio. A promessa de preservar todos os valores de `cluster.ini` vem dos comentários do INI e requer validação.
-- **Métricas.** A opção HTTP está desligada. Quando habilitada, o código em `013F84` seleciona o loopback IPv4, com porta 7869 no INI. O INI menciona `/metrics`. Não foi testado o tratamento de rotas ou métodos. A caixa-preta tem exportação para `dst_hypercore_blackbox.json`. O teste de duração em `010ADF` é estritamente maior que o limite.
+- **Métricas.** A opção HTTP está desligada. Quando habilitada, o código em `013F84` seleciona o loopback IPv4, com porta 7869 no INI. O INI menciona `/metrics`. Não foi testado o tratamento de rotas ou métodos. A caixa-preta tem exportação para um arquivo JSON local. O teste de duração em `010ADF` é estritamente maior que o limite.
 - **Relatórios externos.** Na criação do estado Lua existe um caminho opcional para `StarveJITReporter.exe`. A variável `STARVEJIT_REPORTS=1` ou, na sua ausência, o marcador local `StarveJIT/reporting.enabled` controlam esse caminho. O auxiliar não veio nos anexos. Não se conhece o comportamento dele. O port não inicia esse programa.
 - **Saves.** Os trechos `012AC0`, `015E60`, `0217A0` e `021A70` mostram associação de buffer, seleção por caminho, coordenação de escrita, temporário, tratamento de escritas parciais, flush e substituição. A chave `enable_async_save` sozinha não comprova execução de toda a operação em segundo plano.
 

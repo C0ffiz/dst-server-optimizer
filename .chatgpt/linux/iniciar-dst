@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -eu
 base=$(cd -- "$(dirname -- "$0")" && pwd -P)
-lib="$base/libdst_hypercore.so"
-ini=${DSTHC_INI:-"$base/dst_hypercore.ini"}
+lib="$base/libvigilia.so"
+ini=${VIGILIA_INI:-"$base/vigilia.ini"}
 if [[ "$ini" != /* ]]; then ini="$PWD/$ini"; fi
 bin=${DST_BIN64:-"$base"}
 exe=dontstarve_dedicated_server_nullrenderer_x64
 if [[ ! -x "$bin/$exe" || ! -r "$lib" || ! -r "$ini" ]]; then
-    echo "Confira o executável em DST_BIN64, libdst_hypercore.so e o INI." >&2
+    echo "Confira o executável em DST_BIN64, libvigilia.so e o INI." >&2
     exit 1
 fi
 if [[ "$lib" == *:* || "$lib" =~ [[:space:]] ]]; then
@@ -33,6 +33,6 @@ if [[ ${1:-} == --rede-do-ini ]]; then
     fi
 fi
 cd -- "$bin"
-export DSTHC_INI="$ini"
+export VIGILIA_INI="$ini"
 export LD_PRELOAD="$lib${LD_PRELOAD:+:$LD_PRELOAD}"
 exec "./$exe" "$@"

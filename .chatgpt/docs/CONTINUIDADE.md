@@ -1,20 +1,24 @@
-# Retomar o port Linux
+# Vigília DST · Retomar o port Linux
 
-[Início](../../README.md) · [Plano de port](PLANO-DO-PORT.md) · [Resultados e ambiente](../linux/LEIA-ME.md)
+[Início](../../README.md) · [Plano de port](PLANO-DO-PORT.md) · [Integração planejada](STARVEJIT.md) · [Resultados e ambiente](../linux/LEIA-ME.md)
 
 ## Ponto de partida para uma nova sessão
 
-> Estou trabalhando no port 0.1 do otimizador de servidor dedicado de Don't Starve Together para GNU/Linux x86-64. Leia o README, este documento e a linha do plano da funcionalidade escolhida. Use como referências os anexos preservados e o executável oficial da Steam. A análise do binário Windows é estática e o pseudocódigo é parcial. A prioridade é obter uma linha de base em um mundo completo e comparar uma mudança por vez. Registre a versão, evidência, limitações e o próximo passo sem incluir dados privados.
+> Estou trabalhando no Vigília DST 0.1, um otimizador de servidor dedicado de Don't Starve Together para GNU/Linux x86-64. Leia o README, este documento e a linha do plano da funcionalidade escolhida. Use o material de análise preservado, o executável oficial da Steam e as fontes do StarveJIT citadas no plano. A análise do binário Windows é estática e o pseudocódigo é parcial. A prioridade é obter uma linha de base em um mundo completo e comparar uma mudança por vez. Registre a versão, evidência, limitações e o próximo passo sem incluir dados privados.
 
-A própria cópia do repositório contém os insumos da análise de Windows. Não é preciso procurar o projeto original na web. Os trabalhos de Linux e Windows têm INIs homônimos e finalidades diferentes.
+O arquivo de uso diário é `linux/vigilia.ini`. A configuração completa de referência é `windows/referencia/servidor.ini`. A DLL da amostra não é necessária para continuar.
 
 ## O que já está pronto
 
-- **Referência.** DLL e INI intactos, hashes, 12 fluxos em pseudocódigo, seção de código desmontada, leitor offline e tabelas. A VM identificada é StarveJIT 1.1.2. A build 765779 é a referência Windows embutida.
-- **Protótipo.** [hypercore.c](../linux/src/hypercore.c) implementa `load_ini`, `start`, `resource`, `query`, `nanosleep` e `report`. [iniciar-dst](../linux/iniciar-dst) cuida do ambiente e da opção de rede. [verificar-servidor](../linux/verificar-servidor) lê o ELF sem executar o jogo.
+- **Referência.** Identificação da amostra por hash, 30 chaves preservadas, 12 fluxos em pseudocódigo, seção de código desmontada, leitor offline e tabelas. A VM identificada é StarveJIT 1.1.2. A build 765779 é a referência Windows embutida.
+- **Protótipo.** [vigilia.c](../linux/src/vigilia.c) implementa `load_ini`, `start`, `resource`, `query`, `nanosleep` e `report`. [iniciar-dst](../linux/iniciar-dst) cuida do ambiente e da opção de rede. [verificar-servidor](../linux/verificar-servidor) lê o ELF sem executar o jogo.
 - **INI.** Três chaves chegam à biblioteca. A quarta é usada pelo lançador com `--rede-do-ini`. Há ainda dois parâmetros exclusivos do Linux. O INI completo foi testado sem conversão com a sonda. O teste observou cache ativo, saída de métricas, tolerância de 50.000 para 1.000 ns e adição de `-tick 30` somente com a opção do lançador. Não foram verificados os efeitos das demais chaves, que ainda não têm implementação.
 - **Servidor real.** AppID 343050, depot Linux 343052, manifesto 2984873818975679105, versão 770015. A biblioteca carregou e a taxa indicada pelo log passou de `U=15(2)` para `U=30(1)`. O registro de prefabs falhou por ausência de `anim/ghost_wathgrithr_build.zip` nas duas execuções finais, com e sem a biblioteca. Ambas encerraram com código 6. Uma execução anterior com XMLs ausentes também teve SIGSEGV de causa indeterminada.
 - **Lacunas.** Sem mundo ativo, sem teste com jogadores ou campanha de desempenho. O profiler atual mede esperas e consultas. A implementação de VM, GC, física, replicação, saves e A* está pendente.
+
+## Integração com o StarveJIT
+
+O projeto externo suporta Linux. O verificador do Vigília compara o ELF com a matriz de quatro perfis do StarveJIT 1.2.13 quando chamado com `--starvejit`. A versão 770015 verificada não corresponde a nenhum deles. Se o servidor ou o StarveJIT mudar, atualize os dados com base nos perfis públicos. Até a combinação passar pela [matriz de testes](STARVEJIT.md), o Vigília funciona sozinho. No ensaio do componente externo, use `STARVEJIT_REPORTS=0` para evitar envio de dados.
 
 ## Experiência prioritária
 
@@ -58,4 +62,4 @@ A função em `065D70` decide a integração da VM no Windows. O caminho alterna
 | Limites | O que não foi testado, falhas ou risco de regressão |
 | Continuidade | Documento atualizado, próximo teste e critério de aceite |
 
-Mantenha fora do histórico o servidor da Steam, os dados de jogo, saves, tokens, logs identificáveis e artefatos produzidos por `make`. Preserve os originais de Windows byte a byte para que os endereços e os hashes continuem verificáveis.
+Mantenha fora do histórico o servidor da Steam, os dados de jogo, saves, tokens, logs identificáveis e artefatos produzidos por `make`. Preserve a relação entre os endereços da análise, as tabelas e o hash da amostra. Não atribua ao Vigília as rotinas de Windows.

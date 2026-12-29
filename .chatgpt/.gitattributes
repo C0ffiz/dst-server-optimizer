@@ -1,5 +1,3 @@
-windows/originais/iphlpapi.dll binary
-windows/originais/dst_hypercore.ini -text
 windows/analise/iphlpapi.asm -text -diff
 windows/analise/leitor.html -text -diff
 linux/iniciar-dst text eol=lf

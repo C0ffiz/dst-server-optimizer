@@ -1,19 +1,19 @@
-# Plano de port por recurso
+# Vigília DST · Plano de port por recurso
 
-[Início](../../README.md) · [Análise da DLL](WINDOWS.md) · [Guia de Linux](../linux/LEIA-ME.md) · [Como retomar](CONTINUIDADE.md)
+[Início](../../README.md) · [Análise da DLL](WINDOWS.md) · [Integração com StarveJIT](STARVEJIT.md) · [Guia de Linux](../linux/LEIA-ME.md) · [Como retomar](CONTINUIDADE.md)
 
-A meta é manter os nomes e valores das **30 chaves** do [INI de referência](../windows/originais/dst_hypercore.ini). Existem 28 valores numéricos e dois textos. A versão 0.1 usa três chaves na biblioteca e uma no lançador. As outras 26 ficam preservadas no arquivo, sem efeito no Linux. Manter a sintaxe é viável. A equivalência funcional de módulos internos depende de interfaces que ainda não foram confirmadas no servidor.
+A meta é manter os nomes e valores das **30 chaves** do [INI de referência](../windows/referencia/servidor.ini). Existem 28 valores numéricos e dois textos. A versão 0.1 do Vigília usa três chaves na biblioteca e uma no lançador. As outras 26 ficam preservadas no arquivo, sem efeito no Linux. Manter a sintaxe é viável. A equivalência funcional de módulos internos depende de interfaces que ainda não foram confirmadas no servidor.
 
 ## Usar o INI completo sem duplicá-lo
 
 A partir da raiz do checkout, depois de compilar o port e definir `DST_BIN64` como no [guia de Linux](../linux/LEIA-ME.md), execute em um cluster de teste:
 
 ```bash
-export DSTHC_INI="$PWD/.chatgpt/windows/originais/dst_hypercore.ini"
+export VIGILIA_INI="$PWD/.chatgpt/windows/referencia/servidor.ini"
 ./.chatgpt/linux/iniciar-dst --rede-do-ini -cluster MeuClusterDeTeste -shard Master
 ```
 
-A leitura não regrava o arquivo. Para editar valores, use uma cópia local fora de `windows/originais`. Para voltar ao INI reduzido do port, execute `unset DSTHC_INI`. As chaves adicionais `linux_cache_ttl_ms` e `linux_report_seconds` assumem 100 ms e 30 s quando ausentes. Elas não entram na contagem das 30.
+A leitura não regrava o arquivo. Para editar valores, use uma cópia local fora de `windows/referencia`. Para voltar ao INI reduzido do port, execute `unset VIGILIA_INI`. As chaves adicionais `linux_cache_ttl_ms` e `linux_report_seconds` assumem 100 ms e 30 s quando ausentes. Elas não entram na contagem das 30.
 
 **Como ler as tabelas.** “Parcial” designa uma implementação Linux de parte do comportamento. “Via lançador” requer a opção explícita acima. “Pendente” indica que a chave ainda não tem efeito. Os números entre parênteses são os módulos citados no INI original, quando aplicável. Os [endereços de cada chave](../windows/analise/configuracao.tsv) permitem voltar ao Assembly.
 
@@ -43,7 +43,7 @@ A leitura não regrava o arquivo. Para editar valores, use uma cópia local fora
 
 ## Fase 3 — VM, memória e coleta de lixo
 
-O ramo StarveJIT é uma decisão arquitetural anterior a esta fase. Se houver uma integração de VM viável, separar explicitamente o responsável pela memória e o responsável pelo GC. Os seis desligamentos da referência estão em [WINDOWS.md](WINDOWS.md).
+O StarveJIT já oferece uma VM nativa para servidores Linux. O plano é reutilizá-la em builds compatíveis e separar o responsável pela memória e pelo GC do responsável por medir as pausas. A matriz da revisão 1.2.13 não contém o ELF 770015 examinado. Os seis desligamentos da referência estão em [WINDOWS.md](WINDOWS.md).
 
 | Chave e valor enviados | Comportamento de referência | Linux 0.1 | Próxima mudança e critério de aceite |
 | --- | --- | --- | --- |
@@ -79,9 +79,9 @@ O ramo StarveJIT é uma decisão arquitetural anterior a esta fase. Se houver um
 | Área da referência | Situação e decisão para Linux | Prova necessária |
 | --- | --- | --- |
 | Proxy de 297 exportações, entrada PE e seleção do processo | Substituídos no protótipo por um lançador local, `LD_PRELOAD` e filtro pelo nome do processo. As exportações Windows não se aplicam ao ELF. | Iniciar e reverter sem editar o executável. Confirmar que processos com outro nome não ativam o port. |
-| StarveJIT 1.1.2 e 114 entradas da VM | Em investigação. A build Linux examinada não expõe `lua_*` na tabela dinâmica. Manter a VM do jogo até existir uma via de integração verificável. | Matriz das 114 interfaces, testes de pilha, erros, callbacks, corrotinas, limites de I/O, mods e saves. |
+| VM Lua e StarveJIT | A referência Windows 1.1.2 da VM tem 114 entradas. O StarveJIT 1.2.13 documenta 116 no Linux. O Vigília permanece independente. | Conferir o perfil do ELF, testar os quatro modos e comparar pilha, erros, callbacks, corrotinas, limites de I/O, mods e saves. |
 | Ponte C++/Lua, chamadas de métodos e proxies | Pendente da interface da VM. Medir custo da passagem de argumentos e chamadas repetidas. | Mesmo resultado, erro e ciclo de vida para cada método testado. |
-| Física Bullet, formas, máscaras de colisão, subpassos e sincronização de movimento | Pendente de perfis de CPU e referência de simulação. | Comparar colisões, movimento, carregamento e transições em cenários repetíveis. |
+| Física Bullet, formas, máscaras de colisão, subpassos e sincronização de movimento | Avaliar primeiro os módulos de física do StarveJIT para Linux. Medir CPU e comparar com a simulação original. | Comparar colisões, movimento, carregamento e transições em cenários repetíveis. |
 | Matrizes, hashes de texto, tags, GUID, atualização de entidades e animações | Selecionar um gargalo por vez a partir de medições. Os nomes vêm de mensagens do módulo de motor. | Testar invalidação após mutação ou remoção. Comparar estado e ordem de atualização. |
 | Máscaras de visibilidade, limpeza de listas RM3, variáveis de rede e serialização | Incluir nos ensaios de replicação da fase 4. | Comparar estado final dos clientes e ausência de divergência depois de reconectar. |
 | Afinidade por shard, prioridade, EcoQoS, memória e pré-aquecimento | Apenas a tolerância de timer está implementada. Avaliar afinidade e leitura antecipada separadamente, respeitando CPU e memória disponíveis. | Ensaiar Master e Caves simultâneos em host dedicado e com limites de CPU. |

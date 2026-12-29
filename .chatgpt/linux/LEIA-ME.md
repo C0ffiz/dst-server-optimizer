@@ -1,6 +1,10 @@
-# DST Linux 0.1
+# Vigília DST 0.1 no Linux
 
-Port experimental para o servidor dedicado de Don't Starve Together. A biblioteca intercepta chamadas da glibc apenas quando o nome do executável em /proc/self/exe é `dontstarve_dedicated_server_nullrenderer_x64`. Não há alterações no ELF. Cada shard inicia seu próprio processo.
+Otimizador experimental para o servidor dedicado de Don't Starve Together. A biblioteca intercepta chamadas da glibc apenas quando o nome do executável em /proc/self/exe é `dontstarve_dedicated_server_nullrenderer_x64`. Não há alterações no ELF. Cada shard inicia seu próprio processo.
+
+## Configuração do Vigília
+
+O arquivo padrão se chama `vigilia.ini`. Se um serviço externo definia o caminho de configuração, atualize-o para `VIGILIA_INI`. A compilação produz `libvigilia.so`. Atualize qualquer apontamento manual ou use o lançador. Os nomes anteriores deixaram de ser aceitos.
 
 ## Primeiro teste
 
@@ -26,7 +30,11 @@ O comando `./verificar-servidor` lê os cabeçalhos do executável com readelf, 
 
 O projeto inclui o código-fonte para GNU/Linux x86-64. Compile a biblioteca localmente com GNU Make, GCC e os cabeçalhos da glibc. O binário usado nos testes exigia glibc 2.34. Ao trocar de distribuição, use `make -B` na pasta do port para recompilar. O código usa as interfaces reais do servidor Linux e não usa endereços da DLL. A glibc pode mudar a implementação de stat entre versões. Uma atualização do jogo pode trocar os símbolos importados e tornar o cache inativo.
 
-A biblioteca verifica o nome do executável, sem exigir um hash específico. O arquivo dst_hypercore.ini deste diretório contém somente as opções desta versão. O original do Windows também pode ser usado com `DSTHC_INI=/caminho/arquivo.ini`. Chaves sem implementação são ignoradas.
+A biblioteca verifica o nome do executável, sem exigir um hash específico. O arquivo `vigilia.ini` deste diretório contém somente as opções desta versão. O original do Windows também pode ser usado com `VIGILIA_INI=/caminho/arquivo.ini`. Chaves sem implementação são ignoradas.
+
+### Compatibilidade opcional com o StarveJIT
+
+Com `DST_BIN64` definido, execute `./verificar-servidor --starvejit` para consultar [starvejit-linux.tsv](starvejit-linux.tsv). O teste lê Build ID e SHA-256. Retorno 2 significa que não foi possível confirmar um perfil. Essa opção não carrega a VM externa. Consulte a [comparação e o plano de consolidação](../docs/STARVEJIT.md) para as versões, fontes e critérios de teste.
 
 ## O que está implementado
 
@@ -43,11 +51,11 @@ O cache restringe-se a caminhos relativos de recursos como mods/, scripts/, imag
 
 ## Como medir
 
-Execute os comandos de compilação e teste na pasta `.chatgpt/linux`. O comando `make` gera `libdst_hypercore.so`. A verificação do ELF exige `readelf`. O lançamento usa Bash. O teste escreve somente sob `testes/build/`.
+Execute os comandos de compilação e teste na pasta `.chatgpt/linux`. O comando `make` gera `libvigilia.so`. A verificação do ELF e o teste de perfil sintético exigem `readelf`. A matriz local é testada com uma cópia do verificador e um perfil temporário, sem executar o StarveJIT. O lançamento usa Bash. O teste escreve somente sob `testes/build/`.
 
 Use `make test` para compilar uma sonda isolada em testes/build. A sonda usa o nome do servidor para exercitar as mesmas verificações. Ela não lê mundos. O teste artificial repete a consulta a um único recurso que falta. Ele mede o melhor caso de reutilização, sem demonstrar ganho em uma partida.
 
-O stderr mostra linhas com o prefixo `[dst-linux]`. Compare períodos equivalentes com o mesmo mundo e os mesmos mods, primeiro sem o port e depois com ele. `consultas` conta verificações elegíveis. `evitadas` conta hits do cache. `ausencias` conta respostas ENOENT obtidas pela libc e guardadas. `esperas` conta chamadas nanosleep concluídas. `pedido_us` e `real_us` são somas de todas as threads. `atraso_max_us` é o maior excesso de uma espera. Esses tempos não medem o custo de um tick. Se houver poucas consultas evitadas, teste com o cache desligado.
+O stderr mostra linhas com o prefixo `[vigilia]`. Compare períodos equivalentes com o mesmo mundo e os mesmos mods, primeiro sem o port e depois com ele. `consultas` conta verificações elegíveis. `evitadas` conta hits do cache. `ausencias` conta respostas ENOENT obtidas pela libc e guardadas. `esperas` conta chamadas nanosleep concluídas. `pedido_us` e `real_us` são somas de todas as threads. `atraso_max_us` é o maior excesso de uma espera. Esses tempos não medem o custo de um tick. Se houver poucas consultas evitadas, teste com o cache desligado.
 
 ## Limites
 

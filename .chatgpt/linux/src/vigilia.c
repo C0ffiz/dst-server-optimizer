@@ -96,7 +96,7 @@ static void report(const char *reason) {
     int saved=errno;
     uint64_t n=atomic_load(&stats.sleeps), r=atomic_load(&stats.requested);
     uint64_t t=atomic_load(&stats.elapsed);
-    dprintf(STDERR_FILENO,"[dst-linux] %s consultas=%" PRIu64
+    dprintf(STDERR_FILENO,"[vigilia] %s consultas=%" PRIu64
         " evitadas=%" PRIu64 " ausencias=%" PRIu64
         " esperas=%" PRIu64 " pedido_us=%" PRIu64 " real_us=%" PRIu64
         " atraso_max_us=%" PRIu64 "\n",reason,
@@ -125,11 +125,11 @@ __attribute__((constructor)) static void start(void) {
     buf[n]=0;
     const char *base=strrchr(buf,'/');
     if (!base || strcmp(base+1,SERVER)) goto finish;
-    const char *cfg=getenv("DSTHC_INI");
-    if (!cfg || !*cfg) cfg="dst_hypercore.ini";
+    const char *cfg=getenv("VIGILIA_INI");
+    if (!cfg || !*cfg) cfg="vigilia.ini";
     FILE *f=fopen(cfg,"r");
     if (!f) {
-        dprintf(2,"[dst-linux] INI indisponível. Otimizações desativadas.\n");
+        dprintf(2,"[vigilia] INI indisponível. Otimizações desativadas.\n");
         goto finish;
     }
     load_ini(f);
@@ -144,7 +144,7 @@ __attribute__((constructor)) static void start(void) {
     atomic_store(&last_report,ns());
     atomic_store(&active,true);
     if (conf.profile)
-        dprintf(2,"[dst-linux] 0.1 cache=%d ttl_ms=%d slack_ns=%ld->%ld\n",
+        dprintf(2,"[vigilia] 0.1 cache=%d ttl_ms=%d slack_ns=%ld->%ld\n",
                 conf.cache,conf.ttl,before,after);
 finish:
     errno=saved;
