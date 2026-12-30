@@ -1,51 +1,55 @@
 # Vigília DST
 
-Otimizador experimental para o servidor dedicado de **Don't Starve Together em GNU/Linux x86-64**. O Vigília ajusta a tolerância dos temporizadores, evita consultas repetidas a recursos ausentes e registra métricas locais. O lançador também pode solicitar uma taxa de rede de 15 ou 30 Hz.
+An experimental optimizer for the **Don't Starve Together dedicated server on GNU/Linux x86-64**. Vigília adjusts the tolerance of the timers, avoids repeated lookups of missing resources and records local metrics. The launcher can also ask for a network rate of 15 or 30 Hz.
 
-**Estado da versão 0.1** — a biblioteca foi carregada no servidor 770015. Os testes de inicialização com e sem o port pararam no mesmo recurso ausente de uma instalação parcial. Falta validar um mundo completo e medir desempenho com jogadores.
+**Status of version 0.1**: the library was loaded on server 770015. The startup tests with and without the port stopped at the same resource, missing from a partial installation. A complete world still has to be validated and performance measured with players.
 
-## Vigília e StarveJIT
+For the mod the author uses on the server today, see [dst-server-turbo](https://github.com/C0ffiz/dst-server-turbo).
 
-O [StarveJIT](https://github.com/f1sherb0y/StarveJIT) já suporta servidores Linux x86-64 e otimiza a VM Lua e o motor do jogo. O Vigília funciona de forma independente. A proposta de integração deixa o StarveJIT responsável pelo motor e concentra o Vigília em temporização, arquivos, configuração, rede e diagnóstico.
+## Vigília and StarveJIT
 
-**A integração ainda não está ativa.** A matriz consultada do StarveJIT 1.2.13 não inclui o servidor 770015 que usamos nos testes. Leia a [comparação por recurso e o plano de integração](.chatgpt/docs/STARVEJIT.md) antes de testar outra versão.
+[StarveJIT](https://github.com/f1sherb0y/StarveJIT) already supports Linux x86-64 servers and optimizes the Lua VM and the game's engine. Vigília works independently. The proposed integration leaves the engine to StarveJIT and focuses Vigília on timing, files, configuration, network and diagnostics.
 
-## Primeiro teste
+**The integration is not active yet.** The StarveJIT 1.2.13 matrix that was consulted does not include server 770015, which we use in the tests. Read the [comparison by feature and the integration plan](.chatgpt/docs/STARVEJIT.md) before testing another version.
 
-Use uma pasta sem espaços ou dois-pontos. Com GNU Make, GCC, cabeçalhos da glibc e `readelf` disponíveis, compile a biblioteca e execute a sonda. A sonda funciona sem o jogo.
+## First test
+
+Use a folder without spaces or colons. With GNU Make, GCC, the glibc headers and `readelf` available, compile the library and run the probe. The probe works without the game.
 
 ```bash
 cd .chatgpt/linux
 make test
 ```
 
-Para usar uma instalação completa do servidor, ajuste o caminho e escolha um cluster de teste. Não execute dois processos para o mesmo shard do mesmo mundo.
+To use a complete installation of the server, adjust the path and choose a test cluster. Do not run two processes for the same shard of the same world.
 
 ```bash
 export DST_BIN64=/srv/dst/bin64
 ./verificar-servidor
-./iniciar-dst -cluster MeuClusterDeTeste -shard Master
+./iniciar-dst -cluster MyTestCluster -shard Master
 ```
 
-A biblioteca gerada é `libvigilia.so`. A configuração padrão fica em [vigilia.ini](.chatgpt/linux/vigilia.ini). Use `VIGILIA_INI` para escolher outro arquivo. Para solicitar a taxa de rede configurada, passe `--rede-do-ini` como primeiro argumento. Um `-tick` explícito tem precedência. Isso não altera a frequência de simulação.
+The generated library is `libvigilia.so`. The default configuration is in [vigilia.ini](.chatgpt/linux/vigilia.ini). Use `VIGILIA_INI` to choose another file. To ask for the configured network rate, pass `--rede-do-ini` as the first argument. An explicit `-tick` takes precedence. This does not change the simulation frequency.
 
-A consulta opcional `./verificar-servidor --starvejit` verifica se o ELF corresponde a um perfil publicado. Ela não instala nem ativa o StarveJIT. Para reverter o Vigília, encerre a instância e use o comando habitual do servidor.
+The optional check `./verificar-servidor --starvejit` verifies whether the ELF matches a published profile. It neither installs nor activates StarveJIT. To go back from Vigília, stop the instance and use the server's usual command.
 
-## Documentação
+## Documentation
 
-| Objetivo | Caminho |
+The documents below are in Portuguese.
+
+| Goal | Path |
 | --- | --- |
-| Instalar, configurar, medir e reverter | [Guia Linux](.chatgpt/linux/LEIA-ME.md) |
-| Comparar os projetos e escolher o responsável por cada recurso | [Vigília e StarveJIT](.chatgpt/docs/STARVEJIT.md) |
-| Ver o estado das 30 opções e os critérios de validação | [Plano do port](.chatgpt/docs/PLANO-DO-PORT.md) |
-| Ler a implementação | [Código C](.chatgpt/linux/src/vigilia.c) · [Lançador](.chatgpt/linux/iniciar-dst) · [Testes](.chatgpt/linux/testes) |
-| Entender a referência de Windows | [Análise técnica](.chatgpt/docs/WINDOWS.md) · [Pseudocódigo](.chatgpt/windows/analise/fluxos.c) · [Guia do leitor offline](.chatgpt/windows/analise/LEIA-ME.md) |
-| Retomar o trabalho em outra sessão | [Estado do projeto e próximos testes](.chatgpt/docs/CONTINUIDADE.md) |
+| Install, configure, measure and undo | [Linux guide](.chatgpt/linux/LEIA-ME.md) |
+| Compare the projects and choose who is responsible for each feature | [Vigília and StarveJIT](.chatgpt/docs/STARVEJIT.md) |
+| See the state of the 30 options and the validation criteria | [Port plan](.chatgpt/docs/PLANO-DO-PORT.md) |
+| Read the implementation | [C code](.chatgpt/linux/src/vigilia.c) · [Launcher](.chatgpt/linux/iniciar-dst) · [Tests](.chatgpt/linux/testes) |
+| Understand the Windows reference | [Technical analysis](.chatgpt/docs/WINDOWS.md) · [Pseudocode](.chatgpt/windows/analise/fluxos.c) · [Offline reader's guide](.chatgpt/windows/analise/LEIA-ME.md) |
+| Pick the work up in another session | [Project status and next tests](.chatgpt/docs/CONTINUIDADE.md) |
 
-## Configuração e resultados
+## Configuration and results
 
-O [INI de referência](.chatgpt/windows/referencia/servidor.ini) preserva as 30 chaves e os valores da amostra. A biblioteca 0.1 usa `enable_timer_boost`, `enable_fs_neg_cache` e `enable_profiler`. O lançador usa `net_tick_rate_30hz` quando solicitado. As outras 26 chaves ainda não têm efeito no Linux.
+The [reference INI](.chatgpt/windows/referencia/servidor.ini) preserves the sample's 30 keys and values. Library 0.1 uses `enable_timer_boost`, `enable_fs_neg_cache` and `enable_profiler`. The launcher uses `net_tick_rate_30hz` when asked to. The other 26 keys have no effect on Linux yet.
 
-No teste sintético de um único arquivo ausente, o cache evitou 199.999 de 200.000 consultas. Na inicialização parcial do servidor, evitou 2 de 3.036. Os cenários têm padrões de acesso diferentes. Ainda não há evidência de ganho em partida.
+In the synthetic test with a single missing file, the cache avoided 199,999 of 200,000 lookups. In the server's partial startup, it avoided 2 of 3,036. The scenarios have different access patterns. There is no evidence yet of a gain in a match.
 
-O projeto não distribui o servidor da Steam, mundos, logs de execução, a DLL da amostra ou o pacote externo do StarveJIT. Os materiais de análise preservam os direitos de seus respectivos autores.
+The project does not distribute Steam's server, worlds, execution logs, the sample's DLL or StarveJIT's external package. The analysis materials preserve the rights of their respective authors.
